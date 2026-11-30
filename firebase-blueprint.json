@@ -1,0 +1,307 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Verified Firebase UID granted operator admin privileges. Managed out-of-band; never client-writable.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"]
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "role", "active", "createdAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "SellMate AI seller profile linked to Firebase Authentication UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "storeName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "primaryPlatform": {
+          "type": "string",
+          "enum": ["smartstore", "coupang", "ownmall", "overseas", "custom"]
+        },
+        "planId": {
+          "type": "string",
+          "enum": ["free", "basic", "pro", "business"]
+        },
+        "authProvider": {
+          "type": "string",
+          "enum": ["firebase"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "name", "storeName", "primaryPlatform", "planId", "authProvider", "createdAt", "updatedAt"]
+    },
+    "UserUsage": {
+      "title": "UserUsage",
+      "description": "Monthly AI quota snapshot synchronized for a Firebase user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "planId": {
+          "type": "string",
+          "enum": ["free", "basic", "pro", "business"]
+        },
+        "monthKey": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 7,
+          "pattern": "^[0-9]{4}-[0-9]{2}$"
+        },
+        "aiAnalysisCount": {
+          "type": "number"
+        },
+        "aiMonthlyLimit": {
+          "type": "number"
+        },
+        "discoveryCount": {
+          "type": "number"
+        },
+        "competitorCount": {
+          "type": "number"
+        },
+        "strategyCount": {
+          "type": "number"
+        },
+        "lifetimeCount": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "planId", "monthKey", "aiAnalysisCount", "aiMonthlyLimit", "discoveryCount", "competitorCount", "strategyCount", "lifetimeCount", "updatedAt"]
+    },
+    "SavedProduct": {
+      "title": "SavedProduct",
+      "description": "User-saved product record inside their private Product Vault.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "platform": {
+          "type": "string",
+          "enum": ["smartstore", "coupang", "ownmall", "overseas", "custom"]
+        },
+        "purchaseCost": {
+          "type": "number"
+        },
+        "sellingPrice": {
+          "type": "number"
+        },
+        "netProfit": {
+          "type": "number"
+        },
+        "netMarginRate": {
+          "type": "number"
+        },
+        "favorite": {
+          "type": "boolean"
+        },
+        "dataSource": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerUid", "name", "category", "platform", "purchaseCost", "sellingPrice", "netProfit", "netMarginRate", "favorite", "dataSource", "createdAt", "updatedAt"]
+    },
+    "AnalysisHistory": {
+      "title": "AnalysisHistory",
+      "description": "Private analysis execution record belonging to a single user.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["discovery", "calculator", "competitor", "strategy"]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "dataSource": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerUid", "type", "title", "summary", "dataSource", "createdAt"]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "Operational AI activity log visible to the owning user and admins.",
+      "type": "object",
+      "properties": {
+        "actorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "actorEmail": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "feature": {
+          "type": "string",
+          "enum": ["discovery", "competitor", "strategy"]
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "status": {
+          "type": "string",
+          "enum": ["success", "insufficient_data", "error"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["actorUid", "actorEmail", "feature", "summary", "status", "createdAt"]
+    },
+    "ServiceErrorLog": {
+      "title": "ServiceErrorLog",
+      "description": "Operational service error log readable only by verified admins.",
+      "type": "object",
+      "properties": {
+        "endpoint": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "statusCode": {
+          "type": "number"
+        },
+        "code": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["endpoint", "statusCode", "code", "message", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Verified operator admin UID records. Never client-writable."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private seller profile records isolated per verified Firebase UID."
+    },
+    "/usage/{userId}": {
+      "schema": { "$ref": "#/entities/UserUsage" },
+      "description": "Monthly AI quota telemetry snapshot per verified Firebase UID."
+    },
+    "/users/{userId}/products/{productId}": {
+      "schema": { "$ref": "#/entities/SavedProduct" },
+      "description": "User's private saved products inside Product Vault."
+    },
+    "/users/{userId}/history/{historyId}": {
+      "schema": { "$ref": "#/entities/AnalysisHistory" },
+      "description": "User's private analysis execution history."
+    },
+    "/activityLogs/{logId}": {
+      "schema": { "$ref": "#/entities/ActivityLog" },
+      "description": "AI analysis activity telemetry scoped to actorUid and admins."
+    },
+    "/errorLogs/{errorId}": {
+      "schema": { "$ref": "#/entities/ServiceErrorLog" },
+      "description": "Service operational error records strictly readable by admins only."
+    }
+  }
+}

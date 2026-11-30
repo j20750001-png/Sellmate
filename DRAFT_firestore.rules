@@ -1,0 +1,420 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    // Strict UID-based admin verification; never rely on email strings alone
+    function isAdmin() {
+      return isVerifiedUser() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function isValidPlatform(platform) {
+      return platform in ['smartstore', 'coupang', 'ownmall', 'overseas', 'custom'];
+    }
+
+    function isValidPlan(planId) {
+      return planId in ['free', 'basic', 'pro', 'business'];
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid',
+          'email',
+          'name',
+          'storeName',
+          'primaryPlatform',
+          'planId',
+          'authProvider',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid',
+          'email',
+          'name',
+          'storeName',
+          'primaryPlatform',
+          'planId',
+          'authProvider',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.uid is string &&
+        isValidId(data.uid) &&
+        data.uid == userId &&
+        data.email is string &&
+        data.email.size() >= 3 &&
+        data.email.size() <= 160 &&
+        data.name is string &&
+        data.name.size() >= 1 &&
+        data.name.size() <= 80 &&
+        data.storeName is string &&
+        data.storeName.size() >= 1 &&
+        data.storeName.size() <= 100 &&
+        data.primaryPlatform is string &&
+        isValidPlatform(data.primaryPlatform) &&
+        data.planId is string &&
+        isValidPlan(data.planId) &&
+        data.authProvider == 'firebase' &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidUserUsage(data, userId) {
+      return data.keys().hasAll([
+          'uid',
+          'planId',
+          'monthKey',
+          'aiAnalysisCount',
+          'aiMonthlyLimit',
+          'discoveryCount',
+          'competitorCount',
+          'strategyCount',
+          'lifetimeCount',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid',
+          'planId',
+          'monthKey',
+          'aiAnalysisCount',
+          'aiMonthlyLimit',
+          'discoveryCount',
+          'competitorCount',
+          'strategyCount',
+          'lifetimeCount',
+          'updatedAt'
+        ]) &&
+        data.uid is string &&
+        isValidId(data.uid) &&
+        data.uid == userId &&
+        data.planId is string &&
+        isValidPlan(data.planId) &&
+        data.monthKey is string &&
+        data.monthKey.size() == 7 &&
+        data.monthKey.matches('^[0-9]{4}-[0-9]{2}$') &&
+        data.aiAnalysisCount is number &&
+        data.aiAnalysisCount >= 0 &&
+        data.aiAnalysisCount <= 100000 &&
+        data.aiMonthlyLimit is number &&
+        data.aiMonthlyLimit >= 1 &&
+        data.aiMonthlyLimit <= 100000 &&
+        data.discoveryCount is number &&
+        data.discoveryCount >= 0 &&
+        data.competitorCount is number &&
+        data.competitorCount >= 0 &&
+        data.strategyCount is number &&
+        data.strategyCount >= 0 &&
+        data.lifetimeCount is number &&
+        data.lifetimeCount >= 0 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSavedProduct(data, userId) {
+      return data.keys().hasAll([
+          'ownerUid',
+          'name',
+          'category',
+          'platform',
+          'purchaseCost',
+          'sellingPrice',
+          'netProfit',
+          'netMarginRate',
+          'favorite',
+          'dataSource',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerUid',
+          'name',
+          'category',
+          'platform',
+          'purchaseCost',
+          'sellingPrice',
+          'netProfit',
+          'netMarginRate',
+          'favorite',
+          'dataSource',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.ownerUid is string &&
+        isValidId(data.ownerUid) &&
+        data.ownerUid == userId &&
+        data.name is string &&
+        data.name.size() >= 1 &&
+        data.name.size() <= 160 &&
+        data.category is string &&
+        data.category.size() >= 1 &&
+        data.category.size() <= 80 &&
+        data.platform is string &&
+        isValidPlatform(data.platform) &&
+        data.purchaseCost is number &&
+        data.purchaseCost >= 0 &&
+        data.sellingPrice is number &&
+        data.sellingPrice >= 0 &&
+        data.netProfit is number &&
+        data.netMarginRate is number &&
+        data.favorite is bool &&
+        data.dataSource is string &&
+        data.dataSource.size() >= 1 &&
+        data.dataSource.size() <= 40 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAnalysisHistory(data, userId) {
+      return data.keys().hasAll([
+          'ownerUid',
+          'type',
+          'title',
+          'summary',
+          'dataSource',
+          'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerUid',
+          'type',
+          'title',
+          'summary',
+          'dataSource',
+          'createdAt'
+        ]) &&
+        data.ownerUid is string &&
+        isValidId(data.ownerUid) &&
+        data.ownerUid == userId &&
+        data.type in ['discovery', 'calculator', 'competitor', 'strategy'] &&
+        data.title is string &&
+        data.title.size() >= 1 &&
+        data.title.size() <= 200 &&
+        data.summary is string &&
+        data.summary.size() >= 1 &&
+        data.summary.size() <= 600 &&
+        data.dataSource is string &&
+        data.dataSource.size() >= 1 &&
+        data.dataSource.size() <= 40 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidActivityLog(data) {
+      return data.keys().hasAll([
+          'actorUid',
+          'actorEmail',
+          'feature',
+          'summary',
+          'status',
+          'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'actorUid',
+          'actorEmail',
+          'feature',
+          'summary',
+          'status',
+          'createdAt'
+        ]) &&
+        data.actorUid is string &&
+        isValidId(data.actorUid) &&
+        data.actorUid == request.auth.uid &&
+        data.actorEmail is string &&
+        data.actorEmail.size() <= 160 &&
+        data.feature in ['discovery', 'competitor', 'strategy'] &&
+        data.summary is string &&
+        data.summary.size() >= 1 &&
+        data.summary.size() <= 240 &&
+        data.status in ['success', 'insufficient_data', 'error'] &&
+        data.createdAt is timestamp;
+    }
+
+    // Connection check document (read-only ping, zero PII)
+    match /test/{docId} {
+      allow get: if isSignedIn() && isValidId(docId) && docId == 'connection';
+      allow list, write: if false;
+    }
+
+    // Admin UID registry: readable only by that UID or another verified admin; never client-writable
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && (isOwner(adminUid) || isAdmin());
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+
+    // Seller profiles: owner or admin can get; list strictly scoped to caller's own UID
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isVerifiedUser() && existing().uid == request.auth.uid;
+
+      allow create: if isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().planId == 'free' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isValidId(userId) &&
+        isVerifiedUser() &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            isOwner(userId) &&
+            incoming().planId == existing().planId &&
+            incoming().email == existing().email &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['name', 'storeName', 'primaryPlatform', 'updatedAt'])
+          )
+        );
+
+      allow delete: if isValidId(userId) && isAdmin();
+
+      match /products/{productId} {
+        allow get: if isValidId(userId) && isValidId(productId) && (isOwner(userId) || isAdmin());
+        allow list: if isVerifiedUser() && existing().ownerUid == request.auth.uid;
+
+        allow create: if isValidId(userId) &&
+          isValidId(productId) &&
+          isOwner(userId) &&
+          isValidSavedProduct(incoming(), userId) &&
+          exists(/databases/$(database)/documents/users/$(userId)) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+
+        allow update: if isValidId(userId) &&
+          isValidId(productId) &&
+          isVerifiedUser() &&
+          isValidSavedProduct(incoming(), userId) &&
+          incoming().ownerUid == existing().ownerUid &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          (
+            isAdmin() ||
+            (
+              isOwner(userId) &&
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'name',
+                'category',
+                'platform',
+                'purchaseCost',
+                'sellingPrice',
+                'netProfit',
+                'netMarginRate',
+                'favorite',
+                'dataSource',
+                'updatedAt'
+              ])
+            )
+          );
+
+        allow delete: if isValidId(userId) && isValidId(productId) && (isOwner(userId) || isAdmin());
+      }
+
+      match /history/{historyId} {
+        allow get: if isValidId(userId) && isValidId(historyId) && (isOwner(userId) || isAdmin());
+        allow list: if isVerifiedUser() && existing().ownerUid == request.auth.uid;
+
+        allow create: if isValidId(userId) &&
+          isValidId(historyId) &&
+          isOwner(userId) &&
+          isValidAnalysisHistory(incoming(), userId) &&
+          exists(/databases/$(database)/documents/users/$(userId)) &&
+          incoming().createdAt == request.time;
+
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(historyId) && (isOwner(userId) || isAdmin());
+      }
+    }
+
+    // Monthly quota snapshot per user
+    match /usage/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isVerifiedUser() && existing().uid == request.auth.uid;
+
+      allow create: if isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUserUsage(incoming(), userId) &&
+        incoming().planId == 'free' &&
+        incoming().aiAnalysisCount == 0 &&
+        incoming().aiMonthlyLimit == 3 &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isValidId(userId) &&
+        isVerifiedUser() &&
+        isValidUserUsage(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            isOwner(userId) &&
+            incoming().planId == existing().planId &&
+            incoming().aiMonthlyLimit == existing().aiMonthlyLimit &&
+            incoming().lifetimeCount >= existing().lifetimeCount &&
+            (
+              (incoming().monthKey == existing().monthKey && incoming().aiAnalysisCount >= existing().aiAnalysisCount) ||
+              (incoming().monthKey > existing().monthKey && incoming().aiAnalysisCount >= 0)
+            ) &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'monthKey',
+              'aiAnalysisCount',
+              'discoveryCount',
+              'competitorCount',
+              'strategyCount',
+              'lifetimeCount',
+              'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    // AI operational activity logs
+    match /activityLogs/{logId} {
+      allow get: if isValidId(logId) && (isAdmin() || (isVerifiedUser() && existing().actorUid == request.auth.uid));
+      allow list: if isVerifiedUser() && existing().actorUid == request.auth.uid;
+
+      allow create: if isValidId(logId) &&
+        isVerifiedUser() &&
+        isValidActivityLog(incoming()) &&
+        incoming().createdAt == request.time;
+
+      allow update, delete: if false;
+    }
+
+    // Service error logs: admin-only single-doc read; never client-writable
+    match /errorLogs/{errorId} {
+      allow get: if isValidId(errorId) && isAdmin();
+      allow list, create, update, delete: if false;
+    }
+  }
+}
