@@ -2204,34 +2204,47 @@ ${sourceIndexText}
           '다양한 환경에서 활용 가능한 범용성',
         ],
         customerValue: String(parsed.customerValue || '시간과 노력을 절약해주며 일상의 질을 높여줍니다.'),
-        bodyContent: String(parsed.bodyContent || \`<p><strong>\${productName}</strong>은(는) 고객님의 일상에 편리함을 더해주는 실속 있는 제품입니다.</p><p>세심한 디테일과 신뢰할 수 있는 품질로 만족스러운 경험을 선사합니다.</p>\`),
-        howToUse: Array.isArray(parsed.howToUse) ? parsed.howToUse.map(String).slice(0, 4) : [
-          '제품 수령 후 구성품을 확인해 주세요.',
-          '사용 설명서에 따라 간편하게 설치 또는 준비합니다.',
-          '필요에 따라 알맞은 환경에서 편리하게 사용하세요.',
-        ],
-        faqs: Array.isArray(parsed.faqs) ? parsed.faqs.map((f: any) => ({ q: String(f?.q || ''), a: String(f?.a || '') })).slice(0, 5) : [
-          { q: '배송은 얼마나 걸리나요?', a: '평일 오후 2시 이전 주문 시 당일 출고되어 평균 1~2일 내로 받아보실 수 있습니다.' },
-          { q: '교환 및 반품 규정이 어떻게 되나요?', a: '상품 수령 후 7일 이내에 미사용 상태인 경우 교환 및 반품이 가능합니다.' },
-          { q: '보증 기간이 있나요?', a: '구매일로부터 1년간 제조상 결함에 대해 무상 보증을 지원합니다.' },
-          { q: '사용 중 세척이나 관리는 어떻게 하나요?', a: '동봉된 안내서의 관리 요령에 따라 부드러운 천이나 물로 가볍게 닦아주세요.' },
-          { q: '대량 구매나 제휴 문의도 가능한가요?', a: '고객센터 또는 판매자 문의를 통해 언제든지 편하게 문의해 주시기 바랍니다.' },
-        ],
+        bodyContent: String(
+          parsed.bodyContent ||
+            '<p><strong>' +
+            productName +
+            '</strong>은(는) 고객님의 일상에 편리함을 더해주는 실속 있는 제품입니다.</p><p>세심한 디테일과 신뢰할 수 있는 품질로 만족스러운 경험을 선사합니다.</p>'
+        ),
+        howToUse: Array.isArray(parsed.howToUse)
+          ? parsed.howToUse.map(String).slice(0, 4)
+          : [
+              '제품 수령 후 구성품을 확인해 주세요.',
+              '사용 설명서에 따라 간편하게 설치 또는 준비합니다.',
+              '필요에 따라 알맞은 환경에서 편리하게 사용하세요.',
+            ],
+        faqs: Array.isArray(parsed.faqs)
+          ? parsed.faqs.map((f: any) => ({ q: String(f?.q || ''), a: String(f?.a || '') })).slice(0, 5)
+          : [
+              { q: '배송은 얼마나 걸리나요?', a: '평일 오후 2시 이전 주문 시 당일 출고되어 평균 1~2일 내로 받아보실 수 있습니다.' },
+              { q: '교환 및 반품 규정이 어떻게 되나요?', a: '상품 수령 후 7일 이내에 미사용 상태인 경우 교환 및 반품이 가능합니다.' },
+              { q: '보증 기간이 있나요?', a: '구매일로부터 1년간 제조상 결함에 대해 무상 보증을 지원합니다.' },
+              { q: '사용 중 세척이나 관리는 어떻게 하나요?', a: '동봉된 안내서의 관리 요령에 따라 부드러운 천이나 물로 가볍게 닦아주세요.' },
+              { q: '대량 구매나 제휴 문의도 가능한가요?', a: '고객센터 또는 판매자 문의를 통해 언제든지 편하게 문의해 주시기 바랍니다.' },
+            ],
         ctaText: String(parsed.ctaText || '망설이면 품절! 지금 바로 특별한 혜택으로 만나보세요.'),
-        thumbnailCopies: Array.isArray(parsed.thumbnailCopies) ? parsed.thumbnailCopies.map(String).slice(0, 5) : [
-          \`\${productName} 특가 찬스\`,
-          '품질 만족도 높은 바로 그 상품',
-          '지금 안 보면 후회하는 추천템',
-          '간편하고 실속 있는 베스트셀러',
-          '리뷰가 증명하는 필수 소장품',
-        ],
-        adBannerCopies: Array.isArray(parsed.adBannerCopies) ? parsed.adBannerCopies.map(String).slice(0, 5) : [
-          \`[\${productName}] 일상의 품격을 높이는 스마트한 선택\`,
-          \`합리적인 가격에 만나는 \${category} 베스트\`,
-          \`오늘만 이 가격! \${productName} 특가 혜택\`,
-          \`고객 만족도 높은 \${productName} 지금 바로 확인\`,
-          \`실용성 만점 \${productName} 무료배송 찬스\`,
-        ],
+        thumbnailCopies: Array.isArray(parsed.thumbnailCopies)
+          ? parsed.thumbnailCopies.map(String).slice(0, 5)
+          : [
+              productName + ' 특가 찬스',
+              '품질 만족도 높은 바로 그 상품',
+              '지금 안 보면 후회하는 추천템',
+              '간편하고 실속 있는 베스트셀러',
+              '리뷰가 증명하는 필수 소장품',
+            ],
+        adBannerCopies: Array.isArray(parsed.adBannerCopies)
+          ? parsed.adBannerCopies.map(String).slice(0, 5)
+          : [
+              '[' + productName + '] 일상의 품격을 높이는 스마트한 선택',
+              '합리적인 가격에 만나는 ' + category + ' 베스트',
+              '오늘만 이 가격! ' + productName + ' 특가 혜택',
+              '고객 만족도 높은 ' + productName + ' 지금 바로 확인',
+              '실용성 만점 ' + productName + ' 무료배송 찬스',
+            ],
         dataSourceNote: 'AI 추정치 및 사용자 입력 기반 생성',
         generatedAt: verifiedAt,
       };
@@ -2245,7 +2258,7 @@ ${sourceIndexText}
         user: quota.user,
         ledgerKey: quota.ledgerKey,
         feature: 'detail-page',
-        summary: \`\${productName} (\${platform}) AI 상세페이지 생성\`,
+        summary: productName + ' (' + platform + ') AI 상세페이지 생성',
         status: 'success',
       });
     } catch (err) {

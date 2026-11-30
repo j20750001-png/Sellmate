@@ -8,6 +8,7 @@ import {
   Download,
   Calculator,
   Megaphone,
+  LayoutTemplate,
   ChevronDown,
   ChevronUp,
 } from 'lucide-react';
@@ -17,6 +18,7 @@ import { PRODUCT_CATEGORIES } from '../data/sampleData';
 import { storageService } from '../services/storageService';
 import type {
   DataSourceType,
+  DetailPageDraftSeed,
   PlatformId,
   ProductRecord,
   ProfitInputs,
@@ -39,6 +41,7 @@ interface VaultPageProps {
     sellingPrice: number;
     notes: string;
   }) => void;
+  onSendToDetailPage?: (seed: DetailPageDraftSeed) => void;
 }
 
 export const VaultPage: React.FC<VaultPageProps> = ({
@@ -49,6 +52,7 @@ export const VaultPage: React.FC<VaultPageProps> = ({
   onToggleFavorite,
   onSendToCalculator,
   onSendToStrategy,
+  onSendToDetailPage,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('전체');
@@ -354,6 +358,26 @@ export const VaultPage: React.FC<VaultPageProps> = ({
                       <Megaphone className="h-3.5 w-3.5" />
                       <span>판매 전략</span>
                     </button>
+
+                    {onSendToDetailPage ? (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onSendToDetailPage({
+                            productName: p.name,
+                            category: p.category,
+                            sellingPrice: p.sellingPrice,
+                            features: p.notes || '',
+                            targetAudience: '일반 소비자',
+                            platform: p.platform === 'coupang' ? 'coupang' : 'smartstore',
+                          })
+                        }
+                        className="inline-flex items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1.5 text-xs font-medium text-indigo-700 hover:bg-indigo-100"
+                      >
+                        <LayoutTemplate className="h-3.5 w-3.5" />
+                        <span>상세페이지</span>
+                      </button>
+                    ) : null}
 
                     {p.savedStrategy ? (
                       <button

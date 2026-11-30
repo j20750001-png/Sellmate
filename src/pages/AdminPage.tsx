@@ -52,10 +52,13 @@ function formatKstDateTime(iso: string | null | undefined): string {
   return kst.toISOString().slice(0, 16).replace('T', ' ');
 }
 
-function getFeatureLabel(feature: 'discovery' | 'competitor' | 'strategy'): string {
+function getFeatureLabel(feature: string): string {
   if (feature === 'discovery') return 'AI 상품 발굴';
   if (feature === 'competitor') return '경쟁 상품 분석';
-  return 'AI 판매 전략';
+  if (feature === 'strategy') return 'AI 판매 전략';
+  if (feature === 'feasibility') return '사업성 종합 진단';
+  if (feature === 'detail-page') return '상세페이지 제작';
+  return feature;
 }
 
 export const AdminPage: React.FC<AdminPageProps> = ({

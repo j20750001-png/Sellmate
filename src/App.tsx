@@ -34,6 +34,7 @@ import type {
   AnalysisHistoryItem,
   CompetitorDraftSeed,
   CompetitorItem,
+  DetailPageDraftSeed,
   HistoryRecordType,
   MenuId,
   ProductRecord,
@@ -96,10 +97,16 @@ export default function App() {
   const [calculatorInputs, setCalculatorInputs] = useState<ProfitInputs>(DEFAULT_PROFIT_INPUTS);
   const [strategySeed, setStrategySeed] = useState<StrategyDraftSeed | null>(null);
   const [competitorSeed, setCompetitorSeed] = useState<CompetitorDraftSeed | null>(null);
+  const [detailPageSeed, setDetailPageSeed] = useState<DetailPageDraftSeed | null>(null);
 
   const handleSendToCompetitor = (seed: CompetitorDraftSeed) => {
     setCompetitorSeed(seed);
     setActiveMenu('competitors');
+  };
+
+  const handleSendToDetailPage = (seed: DetailPageDraftSeed) => {
+    setDetailPageSeed(seed);
+    setActiveMenu('detail-page');
   };
 
   const refreshAdminStatus = useCallback(async (): Promise<AdminAccessStatus> => {
@@ -395,6 +402,7 @@ export default function App() {
             onSendToCalculator={handleSendToCalculator}
             onSendToCompetitor={handleSendToCompetitor}
             onSendToStrategy={handleSendToStrategy}
+            onSendToDetailPage={handleSendToDetailPage}
             onRecordHistory={(title, summary, payload) =>
               recordHistory('feasibility', title, summary, 'AI 추정치', payload)
             }
@@ -405,6 +413,7 @@ export default function App() {
         {activeMenu === 'detail-page' ? (
           <DetailPage
             products={products}
+            seed={detailPageSeed}
             usage={usage}
             activePlan={activePlan}
             onConsumeAiQuota={handleConsumeAiQuota}
@@ -456,6 +465,7 @@ export default function App() {
             onToggleFavorite={handleToggleFavorite}
             onSendToCalculator={handleSendToCalculator}
             onSendToStrategy={handleSendToStrategy}
+            onSendToDetailPage={handleSendToDetailPage}
           />
         ) : null}
 

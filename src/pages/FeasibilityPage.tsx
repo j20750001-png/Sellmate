@@ -17,6 +17,7 @@ import {
   Sparkles,
   Swords,
   TrendingUp,
+  LayoutTemplate,
 } from 'lucide-react';
 import { DataTrustTag } from '../components/DataTrustTag';
 import { PRODUCT_CATEGORIES } from '../data/sampleData';
@@ -27,6 +28,7 @@ import {
 } from '../services/apiService';
 import type {
   CompetitorDraftSeed,
+  DetailPageDraftSeed,
   FeasibilityDiagnosisInput,
   FeasibilityDiagnosisResult,
   MenuId,
@@ -58,6 +60,7 @@ interface FeasibilityPageProps {
   onSendToCalculator: (inputs: Partial<ProfitInputs>) => void;
   onSendToCompetitor: (seed: CompetitorDraftSeed) => void;
   onSendToStrategy: (seed: StrategyDraftSeed) => void;
+  onSendToDetailPage?: (seed: DetailPageDraftSeed) => void;
   onRecordHistory: (title: string, summary: string, payload: unknown) => void;
   onNavigate: (menu: MenuId) => void;
 }
@@ -192,6 +195,7 @@ export const FeasibilityPage: React.FC<FeasibilityPageProps> = ({
   onSendToCalculator,
   onSendToCompetitor,
   onSendToStrategy,
+  onSendToDetailPage,
   onRecordHistory,
   onNavigate,
 }) => {
@@ -894,6 +898,30 @@ export const FeasibilityPage: React.FC<FeasibilityPageProps> = ({
                 <Megaphone className="h-3.5 w-3.5" />
                 <span>AI 판매 전략 생성으로 이동</span>
               </button>
+
+              {onSendToDetailPage ? (
+                <button
+                  type="button"
+                  onClick={() =>
+                    onSendToDetailPage({
+                      productName: result.input.productName,
+                      category: result.input.category,
+                      sellingPrice: result.input.sellingPrice,
+                      features: result.input.productFeatures || '',
+                      targetAudience: result.input.targetCustomer || '일반 소비자',
+                      platform: result.input.platform.includes('쿠팡')
+                        ? 'coupang'
+                        : result.input.platform.includes('스마트스토어')
+                        ? 'smartstore'
+                        : 'other',
+                    })
+                  }
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 whitespace-nowrap"
+                >
+                  <LayoutTemplate className="h-3.5 w-3.5" />
+                  <span>AI 상세페이지 제작으로 이동</span>
+                </button>
+              ) : null}
             </div>
           </section>
 
